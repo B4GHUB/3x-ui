@@ -1,0 +1,2689 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hamid AI Studio | ساخت و ویرایش عکس و ویدیو با متن</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070914;
+      --glass: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.15);
+      --primary: #6366f1;
+      --secondary: #a855f7;
+      --pink: #ec4899;
+      --cyan: #22d3ee;
+      --emerald: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Vazirmatn', 'Tahoma', 'Segoe UI', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.75;
+    }
+
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(99, 102, 241, 0.28), transparent 42%),
+        radial-gradient(circle at 85% 22%, rgba(236, 72, 153, 0.2), transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(34, 211, 238, 0.16), transparent 48%);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.45;
+      animation: orbMove 14s ease-in-out infinite alternate;
+    }
+
+    .orb-1 { width: 340px; height: 340px; background: #4f46e5; top: -90px; right: -70px; }
+    .orb-2 { width: 300px; height: 300px; background: #db2777; bottom: -80px; left: -60px; animation-delay: -5s; }
+    .orb-3 { width: 240px; height: 240px; background: #06b6d4; top: 45%; left: 40%; opacity: 0.22; animation-delay: -9s; }
+
+    @keyframes orbMove {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(35px, 35px) scale(1.14); }
+    }
+
+    /* هدر بالا - فقط دو گزینه عکس و ویدیو */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      background: rgba(7, 9, 20, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 13px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--cyan), var(--primary), var(--pink));
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.45);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .brand-text strong {
+      font-size: 16px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #ffffff, #c4b5fd, #67e8f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-text span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .top-options {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 17px;
+    }
+
+    .nav-tab {
+      font-family: inherit;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 22px;
+      border-radius: 13px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.25s ease;
+    }
+
+    .nav-tab:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-tab.active {
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary), var(--secondary), var(--pink));
+      box-shadow: 0 8px 24px rgba(168, 85, 247, 0.45);
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 18px 60px;
+    }
+
+    .panel {
+      display: none;
+      animation: panelIn 0.35s ease;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .glass-card {
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.42);
+    }
+
+    .studio-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.16), rgba(168, 85, 247, 0.24));
+      border: 1px solid rgba(103, 232, 249, 0.35);
+      color: #a5f3fc;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    h1, h2 {
+      font-size: clamp(20px, 2.8vw, 27px);
+      font-weight: 900;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, #ffffff, #ddd6fe, #67e8f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .sub-desc {
+      color: #cbd5e1;
+      font-size: 13.5px;
+      margin-bottom: 18px;
+    }
+
+    .input-label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 8px;
+    }
+
+    textarea {
+      font-family: inherit;
+      width: 100%;
+      min-height: 140px;
+      background: rgba(8, 11, 24, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px 16px;
+      color: #fff;
+      font-size: 14px;
+      line-height: 1.8;
+      outline: none;
+      resize: vertical;
+      transition: all 0.25s ease;
+    }
+
+    textarea::placeholder {
+      color: #64748b;
+    }
+
+    textarea:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.14);
+      background: rgba(8, 11, 24, 0.92);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      font-family: inherit;
+      border: none;
+      border-radius: 15px;
+      padding: 13px 22px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #fff;
+      transition: all 0.25s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .btn-primary {
+      flex: 1;
+      min-width: 170px;
+      background: linear-gradient(135deg, var(--cyan), var(--primary), var(--secondary));
+      box-shadow: 0 10px 28px rgba(99, 102, 241, 0.42);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(168, 85, 247, 0.56);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #059669, #10b981);
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.32);
+    }
+
+    .btn-success:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #e11d48, #f43f5e);
+    }
+
+    /* باکس آپلود گالری */
+    .upload-dropzone {
+      display: block;
+      border: 2px dashed rgba(103, 232, 249, 0.42);
+      background: rgba(34, 211, 238, 0.05);
+      border-radius: 18px;
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      margin-bottom: 14px;
+    }
+
+    .upload-dropzone:hover,
+    .upload-dropzone.dragover {
+      background: rgba(34, 211, 238, 0.12);
+      border-color: var(--cyan);
+      transform: translateY(-1px);
+    }
+
+    .upload-dropzone input {
+      display: none;
+    }
+
+    .upload-dropzone strong {
+      display: block;
+      font-size: 14px;
+      color: #a5f3fc;
+      margin-bottom: 3px;
+    }
+
+    .upload-dropzone span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .file-pill {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      padding: 8px 12px;
+      border-radius: 13px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .file-pill.show {
+      display: flex;
+    }
+
+    .clear-file-btn {
+      font-family: inherit;
+      background: rgba(244, 63, 94, 0.18);
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      color: #fda4af;
+      border-radius: 9px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .clear-file-btn:hover {
+      background: rgba(244, 63, 94, 0.35);
+      color: #fff;
+    }
+
+    /* باکس پیش‌نمایش و بوم علامت‌گذاری حذف */
+    .stage-box {
+      background: rgba(5, 7, 16, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      min-height: 380px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px;
+      font-size: 13.5px;
+    }
+
+    .empty-icon {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 14px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+    }
+
+    .stage-box canvas {
+      max-width: 100%;
+      height: auto;
+      max-height: 460px;
+      border-radius: 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+      display: none;
+      cursor: crosshair;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .stage-box canvas.visible {
+      display: block;
+    }
+
+    .mask-hint {
+      width: 100%;
+      margin-top: 10px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+
+    .mask-hint.show {
+      display: flex;
+    }
+
+    /* کنترل‌های پخش ویدیو */
+    .player-controls {
+      width: 100%;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .player-controls.show {
+      display: flex;
+    }
+
+    .seek-range {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btns {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .mini-btn {
+      font-family: inherit;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border-radius: 11px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .time-readout {
+      font-size: 12px;
+      color: #cbd5e1;
+      direction: ltr;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .export-progress {
+      width: 100%;
+      margin-top: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .export-progress.show {
+      display: flex;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--secondary), var(--pink));
+      transition: width 0.15s linear;
+    }
+
+    .applied-note {
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: #a5f3fc;
+      background: rgba(34, 211, 238, 0.09);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      border-radius: 12px;
+      padding: 9px 13px;
+      display: none;
+    }
+
+    .applied-note.show {
+      display: block;
+    }
+
+    .toast-box {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: calc(100vw - 40px);
+    }
+
+    .toast {
+      background: rgba(12, 17, 36, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      color: #f8fafc;
+      padding: 11px 18px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      animation: toastSlide 0.25s ease;
+    }
+
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 860px) {
+      .studio-layout { grid-template-columns: 1fr; }
+      .glass-card { padding: 18px; }
+      .stage-box { min-height: 300px; }
+    }
+
+    @media (max-width: 480px) {
+      .nav-container { justify-content: center; }
+      .nav-tab { padding: 9px 18px; font-size: 13.5px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- منوی بالا: فقط دو گزینه عکس و ویدیو -->
+  <header>
+    <div class="nav-container">
+      <div class="brand">
+        <div class="brand-logo">✦</div>
+        <div class="brand-text">
+          <strong>Hamid AI</strong>
+          <span>ساخت و ویرایش عکس و ویدیو با متن</span>
+        </div>
+      </div>
+
+      <nav class="top-options" aria-label="گزینه‌های اصلی">
+        <button type="button" class="nav-tab active" data-tab="imagePanel">🖼️ عکس</button>
+        <button type="button" class="nav-tab" data-tab="videoPanel">🎬 ویدیو</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= بخش ۱: عکس (انتخاب از گالری + ساخت با متن + حذف) ================= -->
+    <section id="imagePanel" class="panel active">
+      <div class="glass-card studio-layout">
+        <div>
+          <span class="badge">ساخته شده با Hamid AI</span>
+          <h1>ساخت و ویرایش عکس با متن</h1>
+          <p class="sub-desc">
+            می‌توانید عکس را از گالری انتخاب کنید یا فقط متن بنویسید تا عکس ساخته شود. هر چیزی بخواهید اضافه یا حذف می‌شود.
+          </p>
+
+          <label class="upload-dropzone" id="imageDropzone">
+            <input type="file" id="imageFileInput" accept="image/*" />
+            <strong>📁 انتخاب عکس از گالری (اختیاری)</strong>
+            <span>اگر می‌خواهید روی عکس خودتان تغییر یا حذفی انجام دهید، انتخاب کنید</span>
+          </label>
+
+          <div id="imageFilePill" class="file-pill">
+            <span id="imageFileName">عکس بارگذاری شد</span>
+            <button type="button" id="clearImageFileBtn" class="clear-file-btn">✕ حذف عکس</button>
+          </div>
+
+          <label class="input-label" for="imagePrompt">متن دلخواه خود را بنویسید:</label>
+          <textarea
+            id="imagePrompt"
+            placeholder="هر چه دوست دارید بنویسید... مثلا: غروب خورشید کنار دریا، یا روی عکس گالری: سیاه و سفید، سینمایی، نئون، یا روی قسمتی از عکس با انگشت بکشید و بنویسید: این نفر را حذف کن..."
+          ></textarea>
+
+          <div class="btn-row">
+            <button type="button" id="generateImageBtn" class="btn btn-primary">✨ انجام بده / ساخت عکس</button>
+            <button type="button" id="downloadImageBtn" class="btn btn-success" disabled>⬇️ دانلود عکس</button>
+          </div>
+
+          <div id="imageNote" class="applied-note"></div>
+        </div>
+
+        <div class="stage-box">
+          <div id="imageEmpty" class="empty-state">
+            <div class="empty-icon">🖼️</div>
+            <p>عکس را از گالری انتخاب کنید یا متن بنویسید و دکمه را بزنید.</p>
+          </div>
+          <canvas id="imageCanvas" width="1024" height="1024"></canvas>
+          <div id="imageMaskHint" class="mask-hint">
+            <span>👆 برای حذف شخص یا شیء، با انگشت/موس روی آن بکشید و بنویسید «حذف کن»</span>
+            <button type="button" id="clearImageMaskBtn" class="clear-file-btn" style="display:none;">پاک کردن علامت</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= بخش ۲: ویدیو (ساخت فیلم با متن + گالری + حذف از ویدیو) ================= -->
+    <section id="videoPanel" class="panel">
+      <div class="glass-card studio-layout">
+        <div>
+          <span class="badge">ساخته شده با Hamid AI</span>
+          <h2>ساخت و ویرایش ویدیو با متن</h2>
+          <p class="sub-desc">
+            می‌توانید ویدیو از گالری انتخاب کنید یا بدون ویدیو، فقط با نوشتن متن فیلم بسازید و هر بخشی خواستید حذف کنید.
+          </p>
+
+          <label class="upload-dropzone" id="videoDropzone">
+            <input type="file" id="videoFileInput" accept="video/*,.mp4,.mov,.webm,.mkv,.m4v" />
+            <strong>📁 انتخاب ویدیو از گالری (اختیاری)</strong>
+            <span>برای ساخت فیلم جدید فقط با متن، این بخش را خالی بگذارید</span>
+          </label>
+
+          <div id="videoFilePill" class="file-pill">
+            <span id="videoFileName">ویدیو آماده است</span>
+            <button type="button" id="clearVideoFileBtn" class="clear-file-btn">✕ حذف ویدیو</button>
+          </div>
+
+          <label class="input-label" for="videoPrompt">هر متنی دوست دارید برای ویدیو بنویسید:</label>
+          <textarea
+            id="videoPrompt"
+            placeholder="هر چه دوست دارید بنویسید... مثلا برای ساخت فیلم: دریا در شب با قایق و باران، یا برای ویرایش ویدیو: سیاه و سفید و اسلوموشن، یا روی یک نفر داخل ویدیو بکشید و بنویسید: این نفر را حذف کن..."
+          ></textarea>
+
+          <div class="btn-row">
+            <button type="button" id="applyVideoBtn" class="btn btn-primary">🎬 انجام بده / ساخت فیلم</button>
+            <button type="button" id="exportVideoBtn" class="btn btn-success" disabled>⬇️ ذخیره ویدیو</button>
+            <button type="button" id="stopExportBtn" class="btn btn-danger" style="display:none;">⏹️ توقف و ذخیره</button>
+          </div>
+
+          <div id="exportProgress" class="export-progress">
+            <span id="exportStatusText" style="font-size:12.5px; color:#a5f3fc;">در حال آماده‌سازی خروجی ویدیو...</span>
+            <div class="progress-track">
+              <div id="exportProgressFill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div id="videoNote" class="applied-note"></div>
+        </div>
+
+        <div class="stage-box">
+          <div id="videoEmpty" class="empty-state">
+            <div class="empty-icon">🎬</div>
+            <p>ویدیو از گالری انتخاب کنید یا متنی بنویسید تا فیلم ساخته شود.</p>
+          </div>
+
+          <canvas id="videoCanvas"></canvas>
+
+          <div id="videoMaskHint" class="mask-hint">
+            <span>👆 برای حذف نفر یا شیء در ویدیو، روی آن بکشید و بنویسید «حذف کن»</span>
+            <button type="button" id="clearVideoMaskBtn" class="clear-file-btn" style="display:none;">پاک کردن علامت</button>
+          </div>
+
+          <div id="playerControls" class="player-controls">
+            <input type="range" id="videoSeek" class="seek-range" min="0" max="100" value="0" step="0.05" />
+            <div class="ctrl-row">
+              <div class="mini-btns">
+                <button type="button" id="playPauseBtn" class="mini-btn">⏸️ توقف</button>
+                <button type="button" id="muteBtn" class="mini-btn">🔊 صدا</button>
+              </div>
+              <span id="timeReadout" class="time-readout">00:00 / 00:00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <video id="hiddenVideo" playsinline webkit-playsinline preload="auto" style="display:none;"></video>
+  <div id="toastBox" class="toast-box"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ================= پیام‌ها و توابع کمکی ================= */
+      const toastBox = document.getElementById('toastBox');
+      function showToast(message) {
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = message;
+        toastBox.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 3400);
+      }
+
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + w - radius, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+        ctx.lineTo(x + w, y + h - radius);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+        ctx.lineTo(x + radius, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
+      }
+
+      function normalizeText(str) {
+        return (str || '')
+          .replace(/ي/g, 'ی')
+          .replace(/ك/g, 'ک')
+          .replace(/ة/g, 'ه')
+          .replace(/[\u200c\u064b-\u065f]/g, ' ')
+          .toLowerCase()
+          .trim();
+      }
+
+      function hashString(str) {
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+
+      function createRng(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function hasAny(text, words) {
+        return words.some(w => text.includes(w));
+      }
+
+      function extractQuotedOrCommandText(raw) {
+        const q1 = raw.match(/["«“]([^"»”]+)["»”]/);
+        if (q1 && q1[1].trim()) return q1[1].trim();
+
+        const m = raw.match(/(?:بنویس|بنوس|نوشته|متن|تیتر|عنوان|اسم)\s*[:：]?\s*(.+)/i);
+        if (m && m[1].trim()) {
+          return m[1].replace(/\s+(?:با رنگ|رنگ|بالا|پایین|وسط|سیاه|سفید|طلایی|آبی|قرمز|اسلوموشن|سریع|آهسته|سینمایی|نئون|حذف).*$/i, '').trim();
+        }
+        return '';
+      }
+
+      /* ================= موتور هوشمند پرکردن و حذف ناحیه علامت‌گذاری‌شده ================= */
+      const patchCanvas = document.createElement('canvas');
+      const patchCtx = patchCanvas.getContext('2d', { willReadFrequently: true });
+
+      function inpaintStrokesOnCanvas(targetCanvas, targetCtx, strokes, maxWorkingSize) {
+        if (!strokes || strokes.length === 0) return;
+
+        const W = targetCanvas.width;
+        const H = targetCanvas.height;
+        if (W < 4 || H < 4) return;
+
+        // محاسبه مستطیل محدوده علامت‌گذاری‌شده
+        let minX = W, minY = H, maxX = 0, maxY = 0;
+        strokes.forEach(s => {
+          const px = s.x * W;
+          const py = s.y * H;
+          const pr = s.r * Math.min(W, H);
+          minX = Math.min(minX, px - pr);
+          minY = Math.min(minY, py - pr);
+          maxX = Math.max(maxX, px + pr);
+          maxY = Math.max(maxY, py + pr);
+        });
+
+        const pad = Math.max(18, Math.round(Math.min(W, H) * 0.04));
+        const bx = Math.max(0, Math.floor(minX - pad));
+        const by = Math.max(0, Math.floor(minY - pad));
+        const bw = Math.min(W - bx, Math.ceil(maxX + pad) - bx);
+        const bh = Math.min(H - by, Math.ceil(maxY + pad) - by);
+        if (bw < 6 || bh < 6) return;
+
+        const scale = Math.min(1, maxWorkingSize / Math.max(bw, bh));
+        const pw = Math.max(6, Math.round(bw * scale));
+        const ph = Math.max(6, Math.round(bh * scale));
+
+        patchCanvas.width = pw;
+        patchCanvas.height = ph;
+        patchCtx.clearRect(0, 0, pw, ph);
+        patchCtx.drawImage(targetCanvas, bx, by, bw, bh, 0, 0, pw, ph);
+
+        const imgData = patchCtx.getImageData(0, 0, pw, ph);
+        const data = imgData.data;
+        const total = pw * ph;
+        const mask = new Uint8Array(total);
+        const origMask = new Uint8Array(total);
+
+        // مشخص کردن پیکسل‌های داخل ماسک
+        strokes.forEach(s => {
+          const cx = ((s.x * W) - bx) * scale;
+          const cy = ((s.y * H) - by) * scale;
+          const cr = s.r * Math.min(W, H) * scale;
+          const r2 = cr * cr;
+          const x0 = Math.max(1, Math.floor(cx - cr));
+          const x1 = Math.min(pw - 2, Math.ceil(cx + cr));
+          const y0 = Math.max(1, Math.floor(cy - cr));
+          const y1 = Math.min(ph - 2, Math.ceil(cy + cr));
+          for (let y = y0; y <= y1; y++) {
+            for (let x = x0; x <= x1; x++) {
+              const dx = x - cx;
+              const dy = y - cy;
+              if (dx * dx + dy * dy <= r2) {
+                const idx = y * pw + x;
+                mask[idx] = 1;
+                origMask[idx] = 1;
+              }
+            }
+          }
+        });
+
+        // انتشار لایه‌لایه از لبه‌های سالم به سمت داخل تا ناحیه کاملاً محو شود
+        const nextMask = new Uint8Array(mask);
+        let remaining = 1;
+        let step = 0;
+        const maxSteps = Math.max(pw, ph);
+
+        while (remaining > 0 && step < maxSteps) {
+          remaining = 0;
+          step++;
+          for (let y = 1; y < ph - 1; y++) {
+            for (let x = 1; x < pw - 1; x++) {
+              const idx = y * pw + x;
+              if (mask[idx] === 0) continue;
+
+              let rSum = 0, gSum = 0, bSum = 0, cnt = 0;
+              for (let dy = -1; dy <= 1; dy++) {
+                for (let dx = -1; dx <= 1; dx++) {
+                  if (dx === 0 && dy === 0) continue;
+                  const nIdx = (y + dy) * pw + (x + dx);
+                  if (mask[nIdx] === 0) {
+                    const p = nIdx * 4;
+                    rSum += data[p];
+                    gSum += data[p + 1];
+                    bSum += data[p + 2];
+                    cnt++;
+                  }
+                }
+              }
+
+              if (cnt > 0) {
+                const p = idx * 4;
+                data[p] = rSum / cnt;
+                data[p + 1] = gSum / cnt;
+                data[p + 2] = bSum / cnt;
+                nextMask[idx] = 0;
+              } else {
+                remaining++;
+              }
+            }
+          }
+          mask.set(nextMask);
+        }
+
+        // نرم‌سازی نهایی ناحیه پرشده برای هم‌خوانی طبیعی با اطراف
+        const copy = new Uint8ClampedArray(data);
+        for (let pass = 0; pass < 3; pass++) {
+          for (let y = 1; y < ph - 1; y++) {
+            for (let x = 1; x < pw - 1; x++) {
+              const idx = y * pw + x;
+              if (origMask[idx] === 0) continue;
+              let rS = 0, gS = 0, bS = 0;
+              for (let dy = -1; dy <= 1; dy++) {
+                for (let dx = -1; dx <= 1; dx++) {
+                  const p = ((y + dy) * pw + (x + dx)) * 4;
+                  rS += copy[p];
+                  gS += copy[p + 1];
+                  bS += copy[p + 2];
+                }
+              }
+              const p = idx * 4;
+              data[p] = rS / 9;
+              data[p + 1] = gS / 9;
+              data[p + 2] = bS / 9;
+            }
+          }
+          copy.set(data);
+        }
+
+        patchCtx.putImageData(imgData, 0, 0);
+
+        targetCtx.save();
+        targetCtx.imageSmoothingEnabled = true;
+        targetCtx.imageSmoothingQuality = 'high';
+        targetCtx.drawImage(patchCanvas, 0, 0, pw, ph, bx, by, bw, bh);
+        targetCtx.restore();
+      }
+
+      function drawBrushPreview(ctx, W, H, strokes) {
+        if (!strokes || strokes.length === 0) return;
+        ctx.save();
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.48)';
+        strokes.forEach(s => {
+          ctx.beginPath();
+          ctx.arc(s.x * W, s.y * H, s.r * Math.min(W, H), 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      /* ================= مدیریت تب‌های بالا ================= */
+      const navTabs = document.querySelectorAll('.nav-tab');
+      const panels = document.querySelectorAll('.panel');
+      const hiddenVideo = document.getElementById('hiddenVideo');
+
+      let isExporting = false;
+
+      navTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const targetId = tab.getAttribute('data-tab');
+          navTabs.forEach(t => t.classList.remove('active'));
+          panels.forEach(p => p.classList.remove('active'));
+          tab.classList.add('active');
+          document.getElementById(targetId).classList.add('active');
+
+          if (targetId !== 'videoPanel' && !hiddenVideo.paused && !isExporting) {
+            hiddenVideo.pause();
+            updatePlayButton();
+          }
+        });
+      });
+
+      /* ================= توابع مشترک رسم صحنه (برای عکس و ساخت فیلم با متن) ================= */
+      function parseSceneColors(norm, rng) {
+        const palettes = {
+          night: ['#040718', '#171546', '#312e81', '#a5b4fc'],
+          sunset: ['#1a0b2e', '#7c2d12', '#ea580c', '#fbbf24'],
+          sunrise: ['#1e1b4b', '#be185d', '#f97316', '#fde047'],
+          pink: ['#2e0b2e', '#9d174d', '#ec4899', '#fbcfe8'],
+          blue: ['#03152e', '#0c4a6e', '#0284c7', '#67e8f9'],
+          green: ['#052e16', '#065f46', '#10b981', '#a7f3d0'],
+          gold: ['#1f1404', '#78350f', '#d97706', '#fde68a'],
+          red: ['#1c0609', '#7f1d1d', '#dc2626', '#fca5a5'],
+          purple: ['#120829', '#4c1d95', '#9333ea', '#e9d5ff'],
+          cyber: ['#050818', '#1e1b4b', '#db2777', '#22d3ee'],
+          ice: ['#08182b', '#1e3a5f', '#60a5fa', '#e0f2fe'],
+          day: ['#0c4a6e', '#0284c7', '#7dd3fc', '#fef9c3']
+        };
+
+        if (hasAny(norm, ['نئون', 'سایبرپانک', 'neon', 'cyber'])) return palettes.cyber;
+        if (hasAny(norm, ['غروب', 'نارنجی', 'sunset', 'orange'])) return palettes.sunset;
+        if (hasAny(norm, ['طلوع', 'صبح', 'sunrise'])) return palettes.sunrise;
+        if (hasAny(norm, ['صورتی', 'عاشقانه', 'قلب', 'گل', 'pink', 'love'])) return palettes.pink;
+        if (hasAny(norm, ['آتش', 'شعله', 'قرمز', 'fire', 'red'])) return palettes.red;
+        if (hasAny(norm, ['طلایی', 'زرد', 'کویر', 'شن', 'gold', 'desert'])) return palettes.gold;
+        if (hasAny(norm, ['برف', 'یخ', 'زمستان', 'سرد', 'snow', 'ice', 'winter'])) return palettes.ice;
+        if (hasAny(norm, ['سبز', 'جنگل', 'طبیعت', 'بهار', 'دشت', 'green', 'forest'])) return palettes.green;
+        if (hasAny(norm, ['بنفش', 'یاسی', 'کهکشان', 'purple', 'galaxy'])) return palettes.purple;
+        if (hasAny(norm, ['روز', 'آفتابی', 'day', 'sunny'])) return palettes.day;
+        if (hasAny(norm, ['شب', 'تاریک', 'ماه', 'ستاره', 'night', 'moon'])) return palettes.night;
+        if (hasAny(norm, ['آبی', 'دریا', 'اقیانوس', 'آب', 'blue', 'sea'])) return palettes.blue;
+
+        const keys = Object.keys(palettes);
+        return palettes[keys[Math.floor(rng() * keys.length)]];
+      }
+
+      function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
+        const words = text.split(/\s+/);
+        const lines = [];
+        let current = '';
+        for (let i = 0; i < words.length; i++) {
+          const test = current ? current + ' ' + words[i] : words[i];
+          if (ctx.measureText(test).width > maxWidth && current) {
+            lines.push(current);
+            current = words[i];
+          } else {
+            current = test;
+          }
+        }
+        if (current) lines.push(current);
+        let startY = y - (lines.length * lineHeight) / 2 + lineHeight / 2;
+        lines.forEach(line => {
+          ctx.fillText(line, x, startY);
+          startY += lineHeight;
+        });
+      }
+
+      function drawHeart(ctx, cx, cy, size, color, alpha) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = size * 0.6;
+        ctx.beginPath();
+        ctx.moveTo(0, size * 0.3);
+        ctx.bezierCurveTo(-size * 0.5, -size * 0.35, -size, size * 0.25, 0, size);
+        ctx.bezierCurveTo(size, size * 0.25, size * 0.5, -size * 0.35, 0, size * 0.3);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawPineTree(ctx, x, baseY, height, color) {
+        ctx.save();
+        ctx.fillStyle = color;
+        for (let i = 0; i < 4; i++) {
+          const topY = baseY - height + i * (height * 0.2);
+          const bottomY = topY + height * 0.38;
+          const halfW = (height * 0.14) + i * (height * 0.085);
+          ctx.beginPath();
+          ctx.moveTo(x, topY);
+          ctx.lineTo(x - halfW, bottomY);
+          ctx.lineTo(x + halfW, bottomY);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawFlower(ctx, cx, cy, radius, petalColor, rng) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        const petals = 8 + Math.floor(rng() * 5);
+        for (let i = 0; i < petals; i++) {
+          ctx.save();
+          ctx.rotate((Math.PI * 2 * i) / petals);
+          const g = ctx.createRadialGradient(0, -radius * 0.45, 2, 0, -radius * 0.45, radius * 0.65);
+          g.addColorStop(0, '#ffffff');
+          g.addColorStop(0.35, petalColor);
+          g.addColorStop(1, 'rgba(0,0,0,0.2)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.ellipse(0, -radius * 0.52, radius * 0.28, radius * 0.52, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 0.24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function renderProceduralScene(ctx, W, H, raw, seedBase, animTimeSec) {
+        const norm = normalizeText(raw);
+        const seed = hashString(norm + '#' + seedBase);
+        const rng = createRng(seed);
+        const palette = parseSceneColors(norm, rng);
+        const t = animTimeSec || 0;
+
+        ctx.clearRect(0, 0, W, H);
+
+        // ۱. آسمان
+        const skyGrad = ctx.createLinearGradient(0, 0, W * 0.25, H);
+        skyGrad.addColorStop(0, palette[0]);
+        skyGrad.addColorStop(0.42, palette[1]);
+        skyGrad.addColorStop(0.78, palette[2]);
+        skyGrad.addColorStop(1, palette[3]);
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // ۲. درخشش سحابی
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        for (let i = 0; i < 4; i++) {
+          const gx = (rng() * W + Math.sin(t * 0.5 + i) * 35);
+          const gy = (rng() * H * 0.65 + Math.cos(t * 0.4 + i) * 20);
+          const gr = (200 + rng() * 240) * (W / 1024);
+          const orbG = ctx.createRadialGradient(gx, gy, 10, gx, gy, gr);
+          orbG.addColorStop(0, i % 2 === 0 ? palette[3] + '88' : palette[2] + '66');
+          orbG.addColorStop(1, 'transparent');
+          ctx.fillStyle = orbG;
+          ctx.fillRect(0, 0, W, H);
+        }
+        ctx.restore();
+
+        const wantsGalaxy = hasAny(norm, ['کهکشان', 'فضا', 'سیاره', 'ستاره', 'شب', 'galaxy', 'space', 'planet', 'star', 'night']);
+        const wantsAurora = hasAny(norm, ['شفق', 'نور', 'نئون', 'aurora', 'neon']);
+        const wantsSun = hasAny(norm, ['خورشید', 'آفتاب', 'غروب', 'طلوع', 'روز', 'sun', 'sunset', 'sunrise']);
+        const wantsMoon = hasAny(norm, ['ماه', 'مهتاب', 'شب', 'moon', 'night']);
+        const wantsRainbow = hasAny(norm, ['رنگین کمان', 'رنگین‌کمان', 'rainbow']);
+        const wantsMountain = hasAny(norm, ['کوه', 'کوهستان', 'قله', 'طبیعت', 'منظره', 'mountain']);
+        const wantsSea = hasAny(norm, ['دریا', 'اقیانوس', 'ساحل', 'موج', 'آب', 'قایق', 'رودخانه', 'sea', 'ocean', 'water']);
+        const wantsForest = hasAny(norm, ['جنگل', 'درخت', 'طبیعت', 'forest', 'tree']);
+        const wantsCity = hasAny(norm, ['شهر', 'برج', 'ساختمان', 'سایبرپانک', 'خیابان', 'city', 'cyber']);
+        const wantsDesert = hasAny(norm, ['کویر', 'بیابان', 'شن', 'تپه', 'desert']);
+        const wantsRain = hasAny(norm, ['باران', 'بارون', 'بارانی', 'رعد', 'rain']);
+        const wantsSnow = hasAny(norm, ['برف', 'برفی', 'زمستان', 'snow', 'winter']);
+        const wantsFire = hasAny(norm, ['آتش', 'آتیش', 'شعله', 'fire', 'flame']);
+        const wantsHeart = hasAny(norm, ['قلب', 'عشق', 'عاشقانه', 'love', 'heart']);
+        const wantsFlower = hasAny(norm, ['گل', 'رز', 'شکوفه', 'بهار', 'flower', 'rose']);
+        const wantsBoat = hasAny(norm, ['قایق', 'کشتی', 'boat']);
+        const wantsBirds = hasAny(norm, ['پرنده', 'پرستو', 'آسمان', 'bird']);
+
+        const hasAnyScene =
+          wantsGalaxy || wantsAurora || wantsSun || wantsMoon || wantsMountain ||
+          wantsSea || wantsForest || wantsCity || wantsDesert || wantsHeart ||
+          wantsFlower || wantsFire || wantsRainbow;
+
+        // ۳. ستاره‌ها
+        if (wantsGalaxy || wantsMoon || !hasAnyScene) {
+          const starCount = wantsGalaxy ? 260 : 120;
+          ctx.save();
+          for (let i = 0; i < starCount; i++) {
+            const sx = rng() * W;
+            const sy = rng() * H * 0.72;
+            const sr = (rng() * 2.1 + 0.5) * (W / 1024);
+            const twinkle = 0.4 + 0.6 * Math.abs(Math.sin(t * 2.2 + i));
+            ctx.globalAlpha = (0.35 + rng() * 0.65) * twinkle;
+            ctx.fillStyle = i % 7 === 0 ? '#a5f3fc' : '#ffffff';
+            ctx.beginPath();
+            ctx.arc(sx, sy, Math.max(0.7, sr), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // ۴. شفق
+        if (wantsAurora || !hasAnyScene) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          for (let ribbon = 0; ribbon < 3; ribbon++) {
+            const g = ctx.createLinearGradient(0, H * 0.12, W, H * 0.42);
+            g.addColorStop(0, 'rgba(34, 211, 238, 0)');
+            g.addColorStop(0.35, ribbon % 2 === 0 ? 'rgba(52, 211, 153, 0.35)' : 'rgba(168, 85, 247, 0.35)');
+            g.addColorStop(0.7, 'rgba(236, 72, 153, 0.25)');
+            g.addColorStop(1, 'rgba(34, 211, 238, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            const baseY = H * (0.16 + ribbon * 0.055);
+            ctx.moveTo(0, baseY);
+            for (let x = 0; x <= W; x += Math.max(20, W / 25)) {
+              const y = baseY + Math.sin(x * 0.008 + ribbon * 2 + t * 1.4) * (H * 0.045);
+              ctx.lineTo(x, y);
+            }
+            ctx.lineTo(W, baseY + H * 0.17);
+            ctx.lineTo(0, baseY + H * 0.17);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // ۵. سیاره
+        if (hasAny(norm, ['سیاره', 'فضا', 'کهکشان', 'planet', 'space'])) {
+          const px = W * (0.3 + rng() * 0.4);
+          const py = H * (0.26 + rng() * 0.2) + Math.sin(t * 0.8) * (H * 0.015);
+          const pr = (105 + rng() * 50) * (W / 1024);
+          ctx.save();
+          const pGrad = ctx.createRadialGradient(px - pr * 0.35, py - pr * 0.35, pr * 0.1, px, py, pr);
+          pGrad.addColorStop(0, palette[3]);
+          pGrad.addColorStop(0.55, palette[2]);
+          pGrad.addColorStop(1, '#090d16');
+          ctx.fillStyle = pGrad;
+          ctx.shadowColor = palette[3];
+          ctx.shadowBlur = 36;
+          ctx.beginPath();
+          ctx.arc(px, py, pr, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+          ctx.lineWidth = Math.max(4, 10 * (W / 1024));
+          ctx.beginPath();
+          ctx.ellipse(px, py, pr * 1.75, pr * 0.34, -0.25, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // ۶. رنگین‌کمان
+        if (wantsRainbow) {
+          const rColors = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#8b5cf6'];
+          ctx.save();
+          ctx.globalAlpha = 0.45;
+          rColors.forEach((col, idx) => {
+            ctx.strokeStyle = col;
+            ctx.lineWidth = Math.max(6, 16 * (W / 1024));
+            ctx.beginPath();
+            ctx.arc(W * 0.5, H * 0.68, (430 - idx * 16) * (W / 1024), Math.PI, 0);
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
+
+        // ۷. خورشید یا ماه
+        const celestialX = W * (0.3 + rng() * 0.4);
+        const celestialY = wantsSun ? H * 0.52 : H * 0.27;
+        if (wantsSun) {
+          ctx.save();
+          const pulse = 1 + Math.sin(t * 2) * 0.05;
+          const sr = 260 * (W / 1024) * pulse;
+          const sGlow = ctx.createRadialGradient(celestialX, celestialY, 15, celestialX, celestialY, sr);
+          sGlow.addColorStop(0, '#fffbeb');
+          sGlow.addColorStop(0.22, '#fde047');
+          sGlow.addColorStop(0.55, 'rgba(249, 115, 22, 0.35)');
+          sGlow.addColorStop(1, 'transparent');
+          ctx.fillStyle = sGlow;
+          ctx.beginPath();
+          ctx.arc(celestialX, celestialY, sr, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#fef9c3';
+          ctx.beginPath();
+          ctx.arc(celestialX, celestialY, 76 * (W / 1024), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else if (wantsMoon || (!hasAnyScene && rng() > 0.35)) {
+          ctx.save();
+          const mr = 200 * (W / 1024);
+          const mGlow = ctx.createRadialGradient(celestialX, celestialY, 20, celestialX, celestialY, mr);
+          mGlow.addColorStop(0, 'rgba(255, 255, 255, 0.48)');
+          mGlow.addColorStop(1, 'transparent');
+          ctx.fillStyle = mGlow;
+          ctx.beginPath();
+          ctx.arc(celestialX, celestialY, mr, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.beginPath();
+          ctx.arc(celestialX, celestialY, 66 * (W / 1024), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // ۸. ابرها
+        if (hasAny(norm, ['ابر', 'ابری', 'آسمان', 'cloud', 'sky'])) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+          for (let c = 0; c < 6; c++) {
+            const cx = ((rng() * W + t * (16 + c * 4)) % (W + 200)) - 100;
+            const cy = H * (0.12 + rng() * 0.22);
+            for (let b = 0; b < 5; b++) {
+              ctx.beginPath();
+              ctx.arc(cx + (b - 2) * (36 * W / 1024), cy + (b % 2) * (12 * H / 1024), (40 + rng() * 20) * (W / 1024), 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.restore();
+        }
+
+        // ۹. کوهستان
+        const horizonY = wantsSea ? H * 0.62 : H * 0.72;
+        if (wantsMountain || (!wantsCity && !wantsDesert && !wantsHeart && !wantsFlower && !hasAnyScene)) {
+          for (let l = 0; l < 3; l++) {
+            const base = horizonY - (2 - l) * (40 * H / 1024);
+            const amp = (165 - l * 34) * (H / 1024);
+            ctx.save();
+            const mGrad = ctx.createLinearGradient(0, base - amp, 0, base + 60);
+            mGrad.addColorStop(0, l === 0 ? palette[2] : l === 1 ? palette[1] : '#090d1a');
+            mGrad.addColorStop(1, '#060813');
+            ctx.fillStyle = mGrad;
+            ctx.beginPath();
+            ctx.moveTo(0, H);
+            ctx.lineTo(0, base);
+            for (let x = 0; x <= W; x += Math.max(16, W / 32)) {
+              const peak = Math.abs(Math.sin(x * (0.0045 + l * 0.002) + seed + l * 3)) * amp;
+              ctx.lineTo(x, base - peak);
+            }
+            ctx.lineTo(W, H);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        // ۱۰. کویر
+        if (wantsDesert) {
+          for (let d = 0; d < 3; d++) {
+            ctx.save();
+            ctx.fillStyle = d === 0 ? '#b45309' : d === 1 ? '#92400e' : '#451a03';
+            ctx.beginPath();
+            const dy = H * (0.62 + d * 0.11);
+            ctx.moveTo(0, H);
+            ctx.lineTo(0, dy);
+            for (let x = 0; x <= W; x += 24) {
+              ctx.lineTo(x, dy + Math.sin(x * 0.005 + d * 2) * (44 * H / 1024));
+            }
+            ctx.lineTo(W, H);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        // ۱۱. شهر مدرن
+        if (wantsCity) {
+          ctx.save();
+          let bx = 0;
+          while (bx < W) {
+            const bw = (44 + rng() * 68) * (W / 1024);
+            const bh = (160 + rng() * 340) * (H / 1024);
+            const by = horizonY + (80 * H / 1024) - bh;
+            ctx.fillStyle = '#070b18';
+            ctx.fillRect(bx, by, bw - 3, bh + 300);
+
+            ctx.fillStyle = rng() > 0.5 ? '#22d3ee' : '#f472b6';
+            for (let wy = by + 14; wy < horizonY + 50; wy += Math.max(12, 20 * H / 1024)) {
+              for (let wx = bx + 6; wx < bx + bw - 12; wx += Math.max(9, 14 * W / 1024)) {
+                if (rng() > 0.42) {
+                  ctx.globalAlpha = 0.35 + 0.6 * Math.abs(Math.sin(t * 2 + wx + wy));
+                  ctx.fillRect(wx, wy, Math.max(4, 7 * W / 1024), Math.max(6, 10 * H / 1024));
+                }
+              }
+            }
+            ctx.globalAlpha = 1;
+            bx += bw;
+          }
+          ctx.restore();
+        }
+
+        // ۱۲. دریا و موج متحرک
+        if (wantsSea || !hasAnyScene) {
+          ctx.save();
+          const seaGrad = ctx.createLinearGradient(0, horizonY, 0, H);
+          seaGrad.addColorStop(0, palette[1]);
+          seaGrad.addColorStop(0.45, palette[0]);
+          seaGrad.addColorStop(1, '#03050d');
+          ctx.fillStyle = seaGrad;
+          ctx.fillRect(0, horizonY, W, H - horizonY);
+
+          ctx.globalCompositeOperation = 'screen';
+          for (let r = 0; r < 30; r++) {
+            const ry = horizonY + (8 + r * 11) * (H / 1024);
+            const rw = Math.max(12, (125 - r * 2.5 + Math.sin(t * 3 + r) * 20) * (W / 1024));
+            ctx.fillStyle = wantsSun ? 'rgba(253, 224, 71, 0.42)' : 'rgba(226, 232, 240, 0.32)';
+            ctx.fillRect(celestialX - rw / 2 + Math.sin(t * 2 + r) * 12, ry, rw, Math.max(2, 4 * H / 1024));
+          }
+
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+          ctx.lineWidth = 2;
+          for (let wv = 0; wv < 9; wv++) {
+            const wy = horizonY + (25 + wv * 40) * (H / 1024);
+            ctx.beginPath();
+            for (let x = 0; x <= W; x += 20) {
+              const y = wy + Math.sin(x * 0.02 + wv + t * 2.5) * 6;
+              if (x === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          if (wantsBoat) {
+            const bx = W * 0.62 + Math.sin(t * 0.6) * (W * 0.05);
+            const by = horizonY + (120 * H / 1024) + Math.sin(t * 2.2) * 5;
+            const s = W / 1024;
+            ctx.save();
+            ctx.fillStyle = '#090d16';
+            ctx.beginPath();
+            ctx.moveTo(bx - 55 * s, by);
+            ctx.lineTo(bx + 55 * s, by);
+            ctx.lineTo(bx + 35 * s, by + 24 * s);
+            ctx.lineTo(bx - 35 * s, by + 24 * s);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(bx, by);
+            ctx.lineTo(bx, by - 95 * s);
+            ctx.lineTo(bx + 48 * s, by - 12 * s);
+            ctx.closePath();
+            ctx.fillStyle = '#f8fafc';
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        // ۱۳. جنگل
+        if (wantsForest) {
+          const baseGround = wantsSea ? horizonY + 15 : H * 0.88;
+          ctx.save();
+          ctx.fillStyle = '#040908';
+          ctx.fillRect(0, baseGround, W, H - baseGround);
+          for (let i = 0; i < 24; i++) {
+            const tx = rng() * W;
+            const th = (110 + rng() * 190) * (H / 1024);
+            drawPineTree(ctx, tx, baseGround + 22, th, i % 2 === 0 ? '#051510' : '#082018');
+          }
+          ctx.restore();
+        }
+
+        // ۱۴. گل
+        if (wantsFlower) {
+          for (let f = 0; f < 9; f++) {
+            const fx = W * (0.12 + rng() * 0.76);
+            const fy = H * (0.16 + rng() * 0.68);
+            const fr = (40 + rng() * 52) * (W / 1024);
+            drawFlower(ctx, fx, fy, fr, palette[3], rng);
+          }
+        }
+
+        // ۱۵. قلب
+        if (wantsHeart) {
+          for (let h = 0; h < 18; h++) {
+            const hx = W * (0.08 + rng() * 0.84) + Math.sin(t * 1.5 + h) * 14;
+            const hy = ((H * (0.1 + rng() * 0.8) - t * (35 + (h % 4) * 12)) % H + H) % H;
+            const hs = (20 + rng() * 48) * (W / 1024);
+            drawHeart(ctx, hx, hy, hs, h % 2 === 0 ? '#f43f5e' : '#ec4899', 0.45 + rng() * 0.45);
+          }
+        }
+
+        // ۱۶. آتش
+        if (wantsFire) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          for (let f = 0; f < 42; f++) {
+            const fx = W * 0.2 + rng() * W * 0.6 + Math.sin(t * 5 + f) * 10;
+            const fy = H - ((rng() * 320 + t * 90) % 340) * (H / 1024);
+            const fr = (24 + rng() * 70) * (W / 1024);
+            const fg = ctx.createRadialGradient(fx, fy, 2, fx, fy, fr);
+            fg.addColorStop(0, '#fef08a');
+            fg.addColorStop(0.4, 'rgba(249, 115, 22, 0.7)');
+            fg.addColorStop(1, 'transparent');
+            ctx.fillStyle = fg;
+            ctx.beginPath();
+            ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // ۱۷. پرندگان
+        if (wantsBirds) {
+          ctx.save();
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = Math.max(2, 3 * W / 1024);
+          for (let b = 0; b < 7; b++) {
+            const bx = ((W * 0.18 + rng() * W * 0.64 + t * 28) % W);
+            const by = H * 0.14 + rng() * H * 0.24 + Math.sin(t * 4 + b) * 6;
+            const bs = (10 + rng() * 12) * (W / 1024);
+            ctx.beginPath();
+            ctx.moveTo(bx - bs, by);
+            ctx.quadraticCurveTo(bx - bs * 0.4, by - bs * 0.7, bx, by);
+            ctx.quadraticCurveTo(bx + bs * 0.4, by - bs * 0.7, bx + bs, by);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // ۱۸. باران یا برف
+        if (wantsRain) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(224, 242, 254, 0.42)';
+          ctx.lineWidth = 2;
+          for (let r = 0; r < 160; r++) {
+            const rx = ((rng() * W - t * 65) % W + W) % W;
+            const ry = (rng() * H + t * 380) % H;
+            ctx.beginPath();
+            ctx.moveTo(rx, ry);
+            ctx.lineTo(rx - 8, ry + 32 * (H / 1024));
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        if (wantsSnow) {
+          ctx.save();
+          for (let s = 0; s < 150; s++) {
+            const sx = (rng() * W + Math.sin(t + s) * 20 + W) % W;
+            const sy = (rng() * H + t * (55 + (s % 5) * 14)) % H;
+            const sr = (2 + rng() * 4.5) * (W / 1024);
+            ctx.fillStyle = 'rgba(255, 255, 255, ' + (0.4 + rng() * 0.55) + ')';
+            ctx.beginPath();
+            ctx.arc(sx, sy, Math.max(1, sr), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // ۱۹. نوشته داخل صحنه
+        const quotedText = extractQuotedOrCommandText(raw);
+        const textToRender = quotedText || (!hasAnyScene && raw.length <= 45 ? raw : '');
+        if (textToRender) {
+          ctx.save();
+          const boxW = W * 0.76;
+          const boxH = H * 0.19;
+          ctx.fillStyle = 'rgba(7, 9, 20, 0.45)';
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+          ctx.lineWidth = 2;
+          drawRoundRect(ctx, (W - boxW) / 2, (H - boxH) / 2, boxW, boxH, 24);
+          ctx.fill();
+          ctx.stroke();
+
+          const fSize = Math.round(W * 0.052);
+          ctx.font = '900 ' + fSize + 'px Vazirmatn, Tahoma, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = palette[3];
+          ctx.shadowBlur = 22;
+          drawWrappedText(ctx, textToRender, W / 2, H / 2, boxW - 50, fSize * 1.25);
+          ctx.restore();
+        }
+
+        // ۲۰. وینیت
+        ctx.save();
+        const vig = ctx.createRadialGradient(W / 2, H / 2, W * 0.3, W / 2, H / 2, W * 0.72);
+        vig.addColorStop(0, 'transparent');
+        vig.addColorStop(1, 'rgba(0, 0, 0, 0.42)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+      }
+
+      /* ================= بخش ۱: عکس (انتخاب از گالری + متن + حذف) ================= */
+      const imageDropzone = document.getElementById('imageDropzone');
+      const imageFileInput = document.getElementById('imageFileInput');
+      const imageFilePill = document.getElementById('imageFilePill');
+      const imageFileName = document.getElementById('imageFileName');
+      const clearImageFileBtn = document.getElementById('clearImageFileBtn');
+
+      const imagePromptEl = document.getElementById('imagePrompt');
+      const generateImageBtn = document.getElementById('generateImageBtn');
+      const downloadImageBtn = document.getElementById('downloadImageBtn');
+      const imageCanvas = document.getElementById('imageCanvas');
+      const imageCtx = imageCanvas.getContext('2d');
+      const imageEmpty = document.getElementById('imageEmpty');
+      const imageNote = document.getElementById('imageNote');
+      const imageMaskHint = document.getElementById('imageMaskHint');
+      const clearImageMaskBtn = document.getElementById('clearImageMaskBtn');
+
+      let loadedPhoto = null;
+      let loadedPhotoUrl = null;
+      let imageGenCounter = 0;
+      let photoStrokes = [];
+      let photoAppliedStrokes = [];
+      let isDrawingPhoto = false;
+      let photoEditState = {
+        filterCss: 'none',
+        mirror: false,
+        blurBg: false,
+        overlayText: '',
+        textColor: '#ffffff'
+      };
+
+      function getCanvasNormalizedPoint(canvas, clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)),
+          y: Math.max(0, Math.min(1, (clientY - rect.top) / rect.height))
+        };
+      }
+
+      function renderUploadedPhoto() {
+        if (!loadedPhoto) return;
+        const W = imageCanvas.width;
+        const H = imageCanvas.height;
+        const ctx = imageCtx;
+
+        ctx.save();
+        ctx.clearRect(0, 0, W, H);
+
+        if (photoEditState.blurBg) {
+          ctx.filter = 'blur(14px) brightness(0.85)';
+          ctx.drawImage(loadedPhoto, 0, 0, W, H);
+          ctx.filter = photoEditState.filterCss;
+          const pad = 0.08;
+          ctx.beginPath();
+          ctx.ellipse(W / 2, H / 2, W * (0.5 - pad), H * (0.5 - pad), 0, 0, Math.PI * 2);
+          ctx.clip();
+        } else {
+          try { ctx.filter = photoEditState.filterCss; } catch (e) { ctx.filter = 'none'; }
+        }
+
+        ctx.translate(W / 2, H / 2);
+        ctx.scale(photoEditState.mirror ? -1 : 1, 1);
+        ctx.drawImage(loadedPhoto, -W / 2, -H / 2, W, H);
+        ctx.restore();
+
+        // اعمال حذف روی نواحی تایید شده
+        if (photoAppliedStrokes.length > 0) {
+          inpaintStrokesOnCanvas(imageCanvas, imageCtx, photoAppliedStrokes, 320);
+        }
+
+        // متن روی عکس
+        if (photoEditState.overlayText) {
+          ctx.save();
+          const fSize = Math.max(24, Math.round(W * 0.05));
+          ctx.font = '800 ' + fSize + 'px Vazirmatn, Tahoma, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const tw = Math.min(W * 0.86, ctx.measureText(photoEditState.overlayText).width + 44);
+          const bh = fSize * 1.7;
+          const ty = H - Math.max(60, H * 0.13);
+          ctx.fillStyle = 'rgba(6, 8, 19, 0.58)';
+          drawRoundRect(ctx, (W - tw) / 2, ty - bh / 2, tw, bh, 16);
+          ctx.fill();
+          ctx.fillStyle = photoEditState.textColor;
+          ctx.shadowColor = 'rgba(0,0,0,0.9)';
+          ctx.shadowBlur = 10;
+          ctx.fillText(photoEditState.overlayText, W / 2, ty, W * 0.82);
+          ctx.restore();
+        }
+
+        // نمایش علامت خط قرمز فعلی کاربر قبل از زدن حذف
+        drawBrushPreview(ctx, W, H, photoStrokes);
+      }
+
+      function handlePhotoFile(file) {
+        if (!file) return;
+        const ok = file.type.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif|bmp)$/i.test(file.name);
+        if (!ok) {
+          showToast('لطفاً یک فایل عکس معتبر از گالری انتخاب کنید.');
+          return;
+        }
+
+        if (loadedPhotoUrl) URL.revokeObjectURL(loadedPhotoUrl);
+        loadedPhotoUrl = URL.createObjectURL(file);
+
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 1080;
+          const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+          imageCanvas.width = Math.max(2, Math.round(img.naturalWidth * scale));
+          imageCanvas.height = Math.max(2, Math.round(img.naturalHeight * scale));
+
+          loadedPhoto = img;
+          photoStrokes = [];
+          photoAppliedStrokes = [];
+          photoEditState = { filterCss: 'none', mirror: false, blurBg: false, overlayText: '', textColor: '#ffffff' };
+
+          imageEmpty.style.display = 'none';
+          imageCanvas.classList.add('visible');
+          imageMaskHint.classList.add('show');
+          clearImageMaskBtn.style.display = 'none';
+          downloadImageBtn.disabled = false;
+
+          imageFileName.textContent = '🖼️ ' + file.name;
+          imageFilePill.classList.add('show');
+
+          renderUploadedPhoto();
+          showToast('عکس از گالری انتخاب شد. می‌توانید متن بنویسید یا روی قسمتی برای حذف بکشید.');
+        };
+        img.onerror = () => showToast('خطا در باز کردن عکس.');
+        img.src = loadedPhotoUrl;
+      }
+
+      imageFileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) handlePhotoFile(e.target.files[0]);
+      });
+
+      imageDropzone.addEventListener('dragover', (e) => { e.preventDefault(); imageDropzone.classList.add('dragover'); });
+      imageDropzone.addEventListener('dragleave', () => imageDropzone.classList.remove('dragover'));
+      imageDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        imageDropzone.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) handlePhotoFile(e.dataTransfer.files[0]);
+      });
+
+      clearImageFileBtn.addEventListener('click', () => {
+        loadedPhoto = null;
+        if (loadedPhotoUrl) { URL.revokeObjectURL(loadedPhotoUrl); loadedPhotoUrl = null; }
+        imageFileInput.value = '';
+        imageFilePill.classList.remove('show');
+        photoStrokes = [];
+        photoAppliedStrokes = [];
+        clearImageMaskBtn.style.display = 'none';
+        imageMaskHint.classList.remove('show');
+        imageCanvas.width = 1024;
+        imageCanvas.height = 1024;
+        imageCanvas.classList.remove('visible');
+        imageEmpty.style.display = 'block';
+        downloadImageBtn.disabled = true;
+        imageNote.classList.remove('show');
+        showToast('عکس گالری برداشته شد. حالا می‌توانید با متن عکس بسازید.');
+      });
+
+      // علامت‌گذاری روی عکس با انگشت یا موس
+      imageCanvas.addEventListener('pointerdown', (e) => {
+        if (!imageCanvas.classList.contains('visible')) return;
+        isDrawingPhoto = true;
+        imageCanvas.setPointerCapture(e.pointerId);
+        const pt = getCanvasNormalizedPoint(imageCanvas, e.clientX, e.clientY);
+        photoStrokes.push({ x: pt.x, y: pt.y, r: 0.038 });
+        clearImageMaskBtn.style.display = 'inline-block';
+        imageMaskHint.classList.add('show');
+        if (loadedPhoto) renderUploadedPhoto();
+        else drawBrushPreview(imageCtx, imageCanvas.width, imageCanvas.height, photoStrokes);
+      });
+
+      imageCanvas.addEventListener('pointermove', (e) => {
+        if (!isDrawingPhoto) return;
+        const pt = getCanvasNormalizedPoint(imageCanvas, e.clientX, e.clientY);
+        photoStrokes.push({ x: pt.x, y: pt.y, r: 0.038 });
+        if (loadedPhoto) renderUploadedPhoto();
+        else drawBrushPreview(imageCtx, imageCanvas.width, imageCanvas.height, photoStrokes);
+      });
+
+      ['pointerup', 'pointercancel'].forEach(ev => {
+        imageCanvas.addEventListener(ev, () => { isDrawingPhoto = false; });
+      });
+
+      clearImageMaskBtn.addEventListener('click', () => {
+        photoStrokes = [];
+        clearImageMaskBtn.style.display = 'none';
+        if (loadedPhoto) renderUploadedPhoto();
+        else if (imagePromptEl.value.trim()) {
+          renderProceduralScene(imageCtx, 1024, 1024, imagePromptEl.value.trim(), imageGenCounter, 0);
+        }
+      });
+
+      generateImageBtn.addEventListener('click', () => {
+        const raw = imagePromptEl.value.trim();
+        const norm = normalizeText(raw);
+
+        if (!raw && photoStrokes.length === 0) {
+          showToast('لطفاً متنی بنویسید یا قسمتی از عکس را برای حذف علامت بزنید.');
+          return;
+        }
+
+        // اگر عکس از گالری انتخاب شده یا قبلاً عکس ساخته شده و علامت‌گذاری برای حذف وجود دارد
+        if (loadedPhoto) {
+          const wantsRemove = hasAny(norm, ['حذف', 'پاک', 'بردار', 'محو کن', 'remove', 'delete', 'erase']);
+
+          if (wantsRemove) {
+            if (hasAny(norm, ['پس زمینه', 'پس‌زمینه', 'بک گراند', 'background'])) {
+              photoEditState.blurBg = true;
+            } else if (hasAny(norm, ['متن', 'نوشته', 'text'])) {
+              photoEditState.overlayText = '';
+            } else if (hasAny(norm, ['رنگ', 'color'])) {
+              photoEditState.filterCss = 'grayscale(100%) contrast(1.1)';
+            } else if (hasAny(norm, ['افکت', 'همه', 'فیلتر', 'عادی'])) {
+              photoEditState = { filterCss: 'none', mirror: false, blurBg: false, overlayText: '', textColor: '#ffffff' };
+              photoAppliedStrokes = [];
+              photoStrokes = [];
+            } else if (photoStrokes.length > 0) {
+              photoAppliedStrokes = photoAppliedStrokes.concat(photoStrokes);
+              photoStrokes = [];
+              clearImageMaskBtn.style.display = 'none';
+            } else {
+              showToast('ابتدا با انگشت روی نفر یا چیزی که می‌خواهید حذف شود بکشید، سپس دکمه را بزنید.');
+              return;
+            }
+          } else {
+            if (photoStrokes.length > 0) {
+              photoAppliedStrokes = photoAppliedStrokes.concat(photoStrokes);
+              photoStrokes = [];
+              clearImageMaskBtn.style.display = 'none';
+            }
+            const filters = [];
+            let matched = false;
+            if (hasAny(norm, ['سیاه و سفید', 'سیاه سفید', 'خاکستری', 'grayscale'])) { filters.push('grayscale(100%) contrast(1.15)'); matched = true; }
+            if (hasAny(norm, ['قدیمی', 'وینتیج', 'vintage', 'sepia'])) { filters.push('sepia(78%) contrast(1.08)'); matched = true; }
+            if (hasAny(norm, ['سینمایی', 'cinema'])) { filters.push('contrast(1.18) saturate(1.15)'); matched = true; }
+            if (hasAny(norm, ['نئون', 'رنگارنگ', 'neon', 'vibrant'])) { filters.push('saturate(1.85) contrast(1.2)'); matched = true; }
+            if (hasAny(norm, ['روشن', 'نورانی', 'bright'])) { filters.push('brightness(1.25)'); matched = true; }
+            if (hasAny(norm, ['تاریک', 'شب', 'dark'])) { filters.push('brightness(0.75) contrast(1.2)'); matched = true; }
+            if (hasAny(norm, ['محو', 'بلور', 'blur'])) { filters.push('blur(4px)'); matched = true; }
+            if (hasAny(norm, ['آینه', 'قرینه', 'برعکس', 'mirror'])) { photoEditState.mirror = true; matched = true; }
+            if (hasAny(norm, ['عادی', 'اصلی', 'ریست'])) {
+              photoEditState = { filterCss: 'none', mirror: false, blurBg: false, overlayText: '', textColor: '#ffffff' };
+              photoAppliedStrokes = [];
+              matched = true;
+            }
+            if (filters.length) photoEditState.filterCss = filters.join(' ');
+
+            const txt = extractQuotedOrCommandText(raw);
+            if (txt) photoEditState.overlayText = txt;
+            else if (!matched && raw) photoEditState.overlayText = raw;
+
+            if (hasAny(norm, ['طلایی'])) photoEditState.textColor = '#fde047';
+            else if (hasAny(norm, ['قرمز'])) photoEditState.textColor = '#fb7185';
+            else if (hasAny(norm, ['آبی'])) photoEditState.textColor = '#67e8f9';
+          }
+
+          renderUploadedPhoto();
+          imageNote.textContent = '✓ تغییرات روی عکس گالری انجام شد.';
+          imageNote.classList.add('show');
+          showToast('تغییرات روی عکس انجام شد!');
+          return;
+        }
+
+        // اگر عکسی از گالری انتخاب نشده: یا روی عکس ساخته‌شده حذف انجام بده یا عکس جدید بساز
+        if (photoStrokes.length > 0 && hasAny(norm, ['حذف', 'پاک', 'بردار', 'remove', 'delete'])) {
+          inpaintStrokesOnCanvas(imageCanvas, imageCtx, photoStrokes, 320);
+          photoStrokes = [];
+          clearImageMaskBtn.style.display = 'none';
+          showToast('قسمت علامت‌گذاری‌شده حذف شد!');
+          return;
+        }
+
+        imageGenCounter++;
+        imageCanvas.width = 1024;
+        imageCanvas.height = 1024;
+        photoStrokes = [];
+        clearImageMaskBtn.style.display = 'none';
+
+        renderProceduralScene(imageCtx, 1024, 1024, raw, imageGenCounter, 0);
+
+        imageEmpty.style.display = 'none';
+        imageCanvas.classList.add('visible');
+        imageMaskHint.classList.add('show');
+        downloadImageBtn.disabled = false;
+
+        imageNote.textContent = '✓ عکس با متن شما ساخته شد: «' + raw + '»';
+        imageNote.classList.add('show');
+        showToast('عکس شما ساخته شد!');
+      });
+
+      downloadImageBtn.addEventListener('click', () => {
+        try {
+          const url = imageCanvas.toDataURL('image/png');
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'hamid-ai-photo-' + Date.now() + '.png';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          showToast('عکس دانلود شد.');
+        } catch (err) {
+          showToast('خطا در دانلود عکس.');
+        }
+      });
+
+      /* ================= بخش ۲: ویدیو (ساخت فیلم با متن + گالری + حذف از ویدیو) ================= */
+      const videoDropzone = document.getElementById('videoDropzone');
+      const videoFileInput = document.getElementById('videoFileInput');
+      const videoFilePill = document.getElementById('videoFilePill');
+      const videoFileName = document.getElementById('videoFileName');
+      const clearVideoFileBtn = document.getElementById('clearVideoFileBtn');
+      const videoPromptEl = document.getElementById('videoPrompt');
+      const applyVideoBtn = document.getElementById('applyVideoBtn');
+      const exportVideoBtn = document.getElementById('exportVideoBtn');
+      const stopExportBtn = document.getElementById('stopExportBtn');
+      const exportProgress = document.getElementById('exportProgress');
+      const exportStatusText = document.getElementById('exportStatusText');
+      const exportProgressFill = document.getElementById('exportProgressFill');
+      const videoNote = document.getElementById('videoNote');
+
+      const videoEmpty = document.getElementById('videoEmpty');
+      const videoCanvas = document.getElementById('videoCanvas');
+      const videoCtx = videoCanvas.getContext('2d');
+      const videoMaskHint = document.getElementById('videoMaskHint');
+      const clearVideoMaskBtn = document.getElementById('clearVideoMaskBtn');
+      const playerControls = document.getElementById('playerControls');
+      const videoSeek = document.getElementById('videoSeek');
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const muteBtn = document.getElementById('muteBtn');
+      const timeReadout = document.getElementById('timeReadout');
+
+      let currentVideoUrl = null;
+      let videoMode = 'none'; // 'none' | 'uploaded' | 'generated'
+      let animFrameId = null;
+      let activeRecorder = null;
+
+      // وضعیت فیلم ساخته‌شده با متن
+      let genVideoPrompt = '';
+      let genVideoPlaying = false;
+      let genVideoTime = 0;
+      const GEN_VIDEO_DURATION = 8.0;
+      let genLastTick = 0;
+      let genVideoCounter = 0;
+
+      // خطوط علامت‌گذاری‌شده روی ویدیو برای حذف شخص یا شیء
+      let videoStrokes = [];
+      let videoAppliedStrokes = [];
+      let isDrawingVideo = false;
+
+      const particles = Array.from({ length: 55 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 2 + Math.random() * 4,
+        speed: 0.002 + Math.random() * 0.005,
+        drift: (Math.random() - 0.5) * 0.002
+      }));
+
+      let videoEffects = {
+        filterCss: 'none',
+        cinemaBars: false,
+        mirror: false,
+        flipY: false,
+        zoom: 1,
+        shake: false,
+        glitch: false,
+        vintage: false,
+        neonFrame: false,
+        snow: false,
+        rain: false,
+        hearts: false,
+        stars: false,
+        fire: false,
+        speed: 1,
+        muteOverride: null,
+        overlayText: '',
+        textColor: '#ffffff',
+        textPos: 'bottom'
+      };
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return '00:00';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+
+      function updatePlayButton() {
+        if (videoMode === 'generated') {
+          playPauseBtn.textContent = genVideoPlaying ? '⏸️ توقف' : '▶️ پخش';
+        } else {
+          playPauseBtn.textContent = hiddenVideo.paused ? '▶️ پخش' : '⏸️ توقف';
+        }
+      }
+
+      function updateMuteButton() {
+        muteBtn.textContent = hiddenVideo.muted ? '🔇 بی‌صدا' : '🔊 صدا';
+      }
+
+      function parseVideoPrompt(rawInput) {
+        const raw = rawInput.trim();
+        const norm = normalizeText(raw);
+
+        const next = {
+          filterCss: 'none',
+          cinemaBars: false,
+          mirror: false,
+          flipY: false,
+          zoom: 1,
+          shake: false,
+          glitch: false,
+          vintage: false,
+          neonFrame: false,
+          snow: false,
+          rain: false,
+          hearts: false,
+          stars: false,
+          fire: false,
+          speed: 1,
+          muteOverride: null,
+          overlayText: '',
+          textColor: '#ffffff',
+          textPos: 'bottom'
+        };
+
+        const filters = [];
+        let matchedKnown = false;
+
+        if (hasAny(norm, ['سیاه و سفید', 'سیاه سفید', 'خاکستری', 'black and white', 'grayscale'])) { filters.push('grayscale(100%) contrast(1.15)'); matchedKnown = true; }
+        if (hasAny(norm, ['قدیمی', 'نوستالژیک', 'قهوه ای', 'وینتیج', 'vintage', 'sepia', 'retro'])) { filters.push('sepia(78%) contrast(1.08)'); next.vintage = true; matchedKnown = true; }
+        if (hasAny(norm, ['سینمایی', 'فیلمی', 'cinema', 'cinematic'])) { filters.push('contrast(1.18) saturate(1.15) brightness(0.95)'); next.cinemaBars = true; matchedKnown = true; }
+        if (hasAny(norm, ['نئون', 'سایبرپانک', 'neon', 'cyber'])) { filters.push('saturate(1.75) contrast(1.22)'); next.neonFrame = true; matchedKnown = true; }
+        if (hasAny(norm, ['طلایی', 'گرم', 'غروب', 'آفتابی', 'warm', 'gold', 'sunset'])) { filters.push('sepia(35%) saturate(1.45) brightness(1.05)'); matchedKnown = true; }
+        if (hasAny(norm, ['سرد', 'آبی', 'یخی', 'زمستانی', 'cold', 'ice', 'blue'])) { filters.push('hue-rotate(190deg) saturate(1.25)'); matchedKnown = true; }
+        if (hasAny(norm, ['رنگارنگ', 'شاد', 'پررنگ', 'vibrant', 'colorful'])) { filters.push('saturate(1.9) contrast(1.08)'); matchedKnown = true; }
+        if (hasAny(norm, ['تاریک', 'شب', 'ترسناک', 'مرموز', 'dark', 'night'])) { filters.push('brightness(0.72) contrast(1.25)'); matchedKnown = true; }
+        if (hasAny(norm, ['روشن', 'نورانی', 'سفید', 'bright', 'light'])) { filters.push('brightness(1.28) contrast(1.05)'); matchedKnown = true; }
+        if (hasAny(norm, ['محو', 'بلور', 'مات', 'رویایی', 'blur', 'dreamy'])) { filters.push('blur(3px) brightness(1.05)'); matchedKnown = true; }
+        if (hasAny(norm, ['معکوس', 'نگاتیو', 'invert', 'negative'])) { filters.push('invert(100%)'); matchedKnown = true; }
+        if (hasAny(norm, ['آینه', 'قرینه', 'چپ به راست', 'برعکس', 'mirror', 'flip'])) { next.mirror = true; matchedKnown = true; }
+        if (hasAny(norm, ['وارونه', 'سروته', 'upside'])) { next.flipY = true; matchedKnown = true; }
+        if (hasAny(norm, ['زوم', 'نزدیک', 'بزرگنمایی', 'zoom'])) { next.zoom = 1.28; matchedKnown = true; }
+        if (hasAny(norm, ['لرزش', 'اکشن', 'هیجانی', 'shake'])) { next.shake = true; matchedKnown = true; }
+        if (hasAny(norm, ['گلیچ', 'خش', 'خراب', 'glitch', 'vhs'])) { next.glitch = true; matchedKnown = true; }
+        if (hasAny(norm, ['برف', 'برفی', 'snow'])) { next.snow = true; matchedKnown = true; }
+        if (hasAny(norm, ['باران', 'بارون', 'بارونی', 'rain'])) { next.rain = true; matchedKnown = true; }
+        if (hasAny(norm, ['قلب', 'عشق', 'عاشقانه', 'رمانتیک', 'heart', 'love'])) { next.hearts = true; matchedKnown = true; }
+        if (hasAny(norm, ['ستاره', 'اکلیل', 'درخشان', 'star', 'sparkle'])) { next.stars = true; matchedKnown = true; }
+        if (hasAny(norm, ['آتش', 'آتیش', 'شعله', 'fire', 'flame'])) { next.fire = true; matchedKnown = true; }
+
+        if (hasAny(norm, ['خیلی آهسته', 'خیلی کند'])) { next.speed = 0.35; matchedKnown = true; }
+        else if (hasAny(norm, ['آهسته', 'اسلوموشن', 'کند', 'slow'])) { next.speed = 0.55; matchedKnown = true; }
+        else if (hasAny(norm, ['خیلی سریع', 'خیلی تند'])) { next.speed = 2.4; matchedKnown = true; }
+        else if (hasAny(norm, ['سریع', 'تند', 'fast', 'speed'])) { next.speed = 1.75; matchedKnown = true; }
+        else if (hasAny(norm, ['عادی', 'معمولی', 'پاک', 'normal', 'reset'])) { matchedKnown = true; }
+
+        if (hasAny(norm, ['بیصدا', 'بی صدا', 'بدون صدا', 'ساکت', 'حذف صدا', 'mute'])) { next.muteOverride = true; matchedKnown = true; }
+        else if (hasAny(norm, ['با صدا', 'صدادار', 'صدا دار', 'unmute'])) { next.muteOverride = false; matchedKnown = true; }
+
+        if (hasAny(norm, ['طلایی', 'gold'])) next.textColor = '#fde047';
+        else if (hasAny(norm, ['قرمز', 'red'])) next.textColor = '#fb7185';
+        else if (hasAny(norm, ['آبی', 'blue'])) next.textColor = '#67e8f9';
+        else if (hasAny(norm, ['صورتی', 'pink'])) next.textColor = '#f472b6';
+        else if (hasAny(norm, ['سبز', 'green'])) next.textColor = '#6ee7b7';
+
+        if (hasAny(norm, ['بالا', 'top'])) next.textPos = 'top';
+        else if (hasAny(norm, ['وسط', 'مرکز', 'center'])) next.textPos = 'center';
+        else next.textPos = 'bottom';
+
+        const explicitText = extractQuotedOrCommandText(raw);
+        if (explicitText) {
+          next.overlayText = explicitText;
+          matchedKnown = true;
+        } else if (!matchedKnown && raw && !hasAny(norm, ['حذف', 'پاک', 'بردار', 'remove', 'delete'])) {
+          const h = hashString(norm);
+          const autoFilters = ['contrast(1.18) saturate(1.35)', 'sepia(25%) contrast(1.15) saturate(1.4)', 'hue-rotate(15deg) saturate(1.45)', 'brightness(1.06) contrast(1.22)'];
+          filters.push(autoFilters[h % autoFilters.length]);
+          next.overlayText = raw;
+        }
+
+        next.filterCss = filters.length ? filters.join(' ') : 'none';
+        return next;
+      }
+
+      function applyPostOverlaysAndInpaint(W, H, now) {
+        const ctx = videoCtx;
+
+        // اعمال حذف بخش علامت‌گذاری‌شده روی هر فریم ویدیو (سریع و زنده)
+        if (videoAppliedStrokes.length > 0) {
+          inpaintStrokesOnCanvas(videoCanvas, videoCtx, videoAppliedStrokes, 110);
+        }
+
+        if (videoEffects.glitch && Math.sin(now * 0.02) > 0.35) {
+          ctx.save();
+          ctx.globalAlpha = 0.28;
+          ctx.fillStyle = Math.sin(now) > 0 ? '#22d3ee' : '#ec4899';
+          ctx.fillRect(0, (now * 0.3) % H, W, 14);
+          ctx.restore();
+        }
+
+        if (videoEffects.vintage) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(0,0,0,0.08)';
+          for (let y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 1);
+          ctx.restore();
+        }
+
+        if (videoEffects.snow || videoEffects.rain || videoEffects.hearts || videoEffects.stars || videoEffects.fire) {
+          ctx.save();
+          particles.forEach((p, idx) => {
+            if (videoEffects.fire) {
+              p.y -= p.speed * 1.6;
+              if (p.y < 0) p.y = 1;
+            } else {
+              p.y += p.speed * (videoEffects.rain ? 3.5 : 1);
+              p.x += p.drift;
+              if (p.y > 1) p.y = 0;
+              if (p.x > 1) p.x = 0;
+              if (p.x < 0) p.x = 1;
+            }
+            const px = p.x * W;
+            const py = p.y * H;
+
+            if (videoEffects.snow) {
+              ctx.fillStyle = 'rgba(255,255,255,0.85)';
+              ctx.beginPath();
+              ctx.arc(px, py, p.r, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (videoEffects.rain) {
+              ctx.strokeStyle = 'rgba(186,230,253,0.55)';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(px, py);
+              ctx.lineTo(px - 6, py + 24);
+              ctx.stroke();
+            } else if (videoEffects.hearts) {
+              drawHeart(ctx, px, py, p.r * 3.5, idx % 2 === 0 ? '#f43f5e' : '#ec4899', 0.85);
+            } else if (videoEffects.stars) {
+              ctx.fillStyle = idx % 2 === 0 ? '#fef08a' : '#a5f3fc';
+              ctx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(now * 0.005 + idx));
+              ctx.beginPath();
+              ctx.arc(px, py, p.r * 1.1, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.globalAlpha = 1;
+            } else if (videoEffects.fire) {
+              ctx.fillStyle = idx % 2 === 0 ? 'rgba(251,146,60,0.75)' : 'rgba(250,204,21,0.75)';
+              ctx.beginPath();
+              ctx.arc(px, py, p.r * 1.4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          });
+          ctx.restore();
+        }
+
+        if (videoEffects.neonFrame) {
+          ctx.save();
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 8;
+          ctx.shadowColor = '#ec4899';
+          ctx.shadowBlur = 22;
+          ctx.strokeRect(10, 10, W - 20, H - 20);
+          ctx.restore();
+        }
+
+        if (videoEffects.cinemaBars) {
+          const barH = Math.round(H * 0.11);
+          ctx.fillStyle = '#000';
+          ctx.fillRect(0, 0, W, barH);
+          ctx.fillRect(0, H - barH, W, barH);
+        }
+
+        if (videoEffects.overlayText) {
+          ctx.save();
+          const fontSize = Math.max(22, Math.round(W * 0.048));
+          ctx.font = '800 ' + fontSize + 'px Vazirmatn, Tahoma, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          let ty = H - Math.max(60, H * 0.13);
+          if (videoEffects.textPos === 'top') ty = Math.max(60, H * 0.13);
+          else if (videoEffects.textPos === 'center') ty = H / 2;
+
+          const textW = Math.min(W * 0.86, ctx.measureText(videoEffects.overlayText).width + 44);
+          const boxH = fontSize * 1.7;
+
+          ctx.fillStyle = 'rgba(6, 8, 19, 0.58)';
+          drawRoundRect(ctx, (W - textW) / 2, ty - boxH / 2, textW, boxH, 16);
+          ctx.fill();
+
+          ctx.fillStyle = videoEffects.textColor;
+          ctx.shadowColor = 'rgba(0,0,0,0.9)';
+          ctx.shadowBlur = 10;
+          ctx.fillText(videoEffects.overlayText, W / 2, ty, W * 0.82);
+          ctx.restore();
+        }
+
+        // نمایش علامت‌گذاری فعلی کاربر برای حذف
+        drawBrushPreview(ctx, W, H, videoStrokes);
+      }
+
+      function renderVideoFrame(nowMs) {
+        const now = nowMs || performance.now();
+        const W = videoCanvas.width;
+        const H = videoCanvas.height;
+        const ctx = videoCtx;
+
+        if (videoMode === 'uploaded') {
+          if (hiddenVideo.readyState < 2) return;
+
+          ctx.save();
+          ctx.clearRect(0, 0, W, H);
+
+          let offsetX = 0, offsetY = 0;
+          if (videoEffects.shake) {
+            offsetX = Math.sin(now * 0.045) * 9;
+            offsetY = Math.cos(now * 0.055) * 7;
+          }
+
+          try { ctx.filter = videoEffects.filterCss; } catch (e) { ctx.filter = 'none'; }
+
+          ctx.translate(W / 2 + offsetX, H / 2 + offsetY);
+          ctx.scale(
+            (videoEffects.mirror ? -1 : 1) * videoEffects.zoom,
+            (videoEffects.flipY ? -1 : 1) * videoEffects.zoom
+          );
+          ctx.drawImage(hiddenVideo, -W / 2, -H / 2, W, H);
+          ctx.restore();
+
+          applyPostOverlaysAndInpaint(W, H, now);
+
+          if (Number.isFinite(hiddenVideo.duration) && hiddenVideo.duration > 0) {
+            videoSeek.value = ((hiddenVideo.currentTime / hiddenVideo.duration) * 100).toFixed(2);
+            timeReadout.textContent = formatTime(hiddenVideo.currentTime) + ' / ' + formatTime(hiddenVideo.duration);
+          }
+        } else if (videoMode === 'generated') {
+          renderProceduralScene(ctx, W, H, genVideoPrompt, genVideoCounter, genVideoTime);
+          applyPostOverlaysAndInpaint(W, H, now);
+          videoSeek.value = ((genVideoTime / GEN_VIDEO_DURATION) * 100).toFixed(2);
+          timeReadout.textContent = formatTime(genVideoTime) + ' / ' + formatTime(GEN_VIDEO_DURATION);
+        }
+      }
+
+      function loopRender(nowMs) {
+        if (videoMode === 'generated' && genVideoPlaying) {
+          const dt = genLastTick ? Math.min(0.1, (nowMs - genLastTick) / 1000) : 0.016;
+          genLastTick = nowMs;
+          genVideoTime += dt * videoEffects.speed;
+
+          if (genVideoTime >= GEN_VIDEO_DURATION) {
+            if (isExporting) {
+              genVideoTime = GEN_VIDEO_DURATION;
+              renderVideoFrame(nowMs);
+              genVideoPlaying = false;
+              if (activeRecorder && activeRecorder.state === 'recording') activeRecorder.stop();
+              animFrameId = null;
+              return;
+            }
+            genVideoTime = genVideoTime % GEN_VIDEO_DURATION;
+          }
+          renderVideoFrame(nowMs);
+          animFrameId = requestAnimationFrame(loopRender);
+        } else if (videoMode === 'uploaded' && !hiddenVideo.paused && !hiddenVideo.ended) {
+          renderVideoFrame(nowMs);
+          animFrameId = requestAnimationFrame(loopRender);
+        } else {
+          animFrameId = null;
+        }
+      }
+
+      function startLoopIfPlaying() {
+        if (animFrameId) return;
+        if (videoMode === 'generated' && genVideoPlaying) {
+          genLastTick = performance.now();
+          animFrameId = requestAnimationFrame(loopRender);
+        } else if (videoMode === 'uploaded' && !hiddenVideo.paused) {
+          animFrameId = requestAnimationFrame(loopRender);
+        }
+      }
+
+      function stopLoop() {
+        if (animFrameId) {
+          cancelAnimationFrame(animFrameId);
+          animFrameId = null;
+        }
+      }
+
+      function handleVideoFile(file) {
+        if (!file) return;
+        const isVideo = file.type.startsWith('video/') || /\.(mp4|mov|webm|mkv|m4v|avi)$/i.test(file.name);
+        if (!isVideo) {
+          showToast('لطفاً یک فایل ویدیویی معتبر از گالری انتخاب کنید.');
+          return;
+        }
+        if (isExporting) {
+          showToast('ابتدا ذخیره ویدیوی فعلی را متوقف کنید.');
+          return;
+        }
+
+        if (currentVideoUrl) URL.revokeObjectURL(currentVideoUrl);
+        currentVideoUrl = URL.createObjectURL(file);
+        videoMode = 'none';
+        genVideoPlaying = false;
+        stopLoop();
+
+        videoStrokes = [];
+        videoAppliedStrokes = [];
+        clearVideoMaskBtn.style.display = 'none';
+
+        hiddenVideo.pause();
+        hiddenVideo.src = currentVideoUrl;
+        hiddenVideo.loop = true;
+        hiddenVideo.muted = false;
+        hiddenVideo.playbackRate = 1;
+        hiddenVideo.load();
+
+        videoFileName.textContent = '🎬 ' + file.name;
+        videoFilePill.classList.add('show');
+      }
+
+      videoFileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) handleVideoFile(e.target.files[0]);
+      });
+
+      videoDropzone.addEventListener('dragover', (e) => { e.preventDefault(); videoDropzone.classList.add('dragover'); });
+      videoDropzone.addEventListener('dragleave', () => videoDropzone.classList.remove('dragover'));
+      videoDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        videoDropzone.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) handleVideoFile(e.dataTransfer.files[0]);
+      });
+
+      clearVideoFileBtn.addEventListener('click', () => {
+        if (isExporting) {
+          showToast('ابتدا ذخیره ویدیو را متوقف کنید.');
+          return;
+        }
+        hiddenVideo.pause();
+        hiddenVideo.removeAttribute('src');
+        hiddenVideo.load();
+        if (currentVideoUrl) { URL.revokeObjectURL(currentVideoUrl); currentVideoUrl = null; }
+        videoFileInput.value = '';
+        videoFilePill.classList.remove('show');
+        videoMode = 'none';
+        stopLoop();
+        videoStrokes = [];
+        videoAppliedStrokes = [];
+        clearVideoMaskBtn.style.display = 'none';
+        videoMaskHint.classList.remove('show');
+        videoCanvas.classList.remove('visible');
+        playerControls.classList.remove('show');
+        videoEmpty.style.display = 'block';
+        exportVideoBtn.disabled = true;
+        videoNote.classList.remove('show');
+        showToast('ویدیو برداشته شد. حالا می‌توانید با نوشتن متن فیلم بسازید.');
+      });
+
+      // علامت‌گذاری روی ویدیو برای حذف نفر یا شیء
+      videoCanvas.addEventListener('pointerdown', (e) => {
+        if (videoMode === 'none' || isExporting) return;
+        isDrawingVideo = true;
+        videoCanvas.setPointerCapture(e.pointerId);
+        const pt = getCanvasNormalizedPoint(videoCanvas, e.clientX, e.clientY);
+        videoStrokes.push({ x: pt.x, y: pt.y, r: 0.042 });
+        clearVideoMaskBtn.style.display = 'inline-block';
+        renderVideoFrame();
+      });
+
+      videoCanvas.addEventListener('pointermove', (e) => {
+        if (!isDrawingVideo) return;
+        const pt = getCanvasNormalizedPoint(videoCanvas, e.clientX, e.clientY);
+        videoStrokes.push({ x: pt.x, y: pt.y, r: 0.042 });
+        renderVideoFrame();
+      });
+
+      ['pointerup', 'pointercancel'].forEach(ev => {
+        videoCanvas.addEventListener(ev, () => { isDrawingVideo = false; });
+      });
+
+      clearVideoMaskBtn.addEventListener('click', () => {
+        videoStrokes = [];
+        clearVideoMaskBtn.style.display = 'none';
+        renderVideoFrame();
+      });
+
+      hiddenVideo.addEventListener('loadeddata', () => {
+        const vw = hiddenVideo.videoWidth || 720;
+        const vh = hiddenVideo.videoHeight || 1280;
+        const scale = Math.min(1, 960 / Math.max(vw, vh));
+
+        videoCanvas.width = Math.max(2, Math.round(vw * scale));
+        videoCanvas.height = Math.max(2, Math.round(vh * scale));
+
+        videoMode = 'uploaded';
+        videoEmpty.style.display = 'none';
+        videoCanvas.classList.add('visible');
+        videoMaskHint.classList.add('show');
+        playerControls.classList.add('show');
+        muteBtn.style.display = 'inline-block';
+        exportVideoBtn.disabled = false;
+
+        hiddenVideo.playbackRate = videoEffects.speed;
+        updateMuteButton();
+
+        hiddenVideo.play().then(() => {
+          updatePlayButton();
+          startLoopIfPlaying();
+        }).catch(() => {
+          hiddenVideo.muted = true;
+          updateMuteButton();
+          hiddenVideo.play().then(() => {
+            updatePlayButton();
+            startLoopIfPlaying();
+          }).catch(() => {
+            renderVideoFrame();
+            updatePlayButton();
+          });
+        });
+
+        showToast('ویدیو بارگذاری شد.');
+      });
+
+      hiddenVideo.addEventListener('error', () => {
+        if (currentVideoUrl) {
+          videoMode = 'none';
+          showToast('این فرمت ویدیو پشتیبانی نمی‌شود. لطفاً MP4 یا WebM انتخاب کنید.');
+        }
+      });
+
+      hiddenVideo.addEventListener('play', () => { updatePlayButton(); startLoopIfPlaying(); });
+      hiddenVideo.addEventListener('pause', () => { updatePlayButton(); renderVideoFrame(); });
+      hiddenVideo.addEventListener('seeked', () => { renderVideoFrame(); });
+
+      playPauseBtn.addEventListener('click', () => {
+        if (videoMode === 'uploaded') {
+          if (hiddenVideo.paused) hiddenVideo.play().catch(() => {});
+          else hiddenVideo.pause();
+        } else if (videoMode === 'generated') {
+          genVideoPlaying = !genVideoPlaying;
+          updatePlayButton();
+          if (genVideoPlaying) startLoopIfPlaying();
+          else stopLoop();
+        }
+      });
+
+      muteBtn.addEventListener('click', () => {
+        if (videoMode !== 'uploaded') return;
+        hiddenVideo.muted = !hiddenVideo.muted;
+        updateMuteButton();
+      });
+
+      videoSeek.addEventListener('input', () => {
+        if (videoMode === 'uploaded' && Number.isFinite(hiddenVideo.duration)) {
+          hiddenVideo.currentTime = (parseFloat(videoSeek.value) / 100) * hiddenVideo.duration;
+          renderVideoFrame();
+        } else if (videoMode === 'generated') {
+          genVideoTime = (parseFloat(videoSeek.value) / 100) * GEN_VIDEO_DURATION;
+          renderVideoFrame();
+        }
+      });
+
+      applyVideoBtn.addEventListener('click', () => {
+        const txt = videoPromptEl.value.trim();
+        const norm = normalizeText(txt);
+        const wantsRemove = hasAny(norm, ['حذف', 'پاک', 'بردار', 'محو کن', 'remove', 'delete', 'erase']);
+
+        if (!txt && videoStrokes.length === 0) {
+          showToast('لطفاً متنی بنویسید تا فیلم ساخته شود یا روی ویدیو اعمال شود.');
+          return;
+        }
+
+        // حالت ۱: ویدیو از گالری انتخاب نشده -> ساخت فیلم متحرک فقط با متن!
+        if (videoMode !== 'uploaded') {
+          if (videoMode === 'generated' && wantsRemove && videoStrokes.length > 0) {
+            videoAppliedStrokes = videoAppliedStrokes.concat(videoStrokes);
+            videoStrokes = [];
+            clearVideoMaskBtn.style.display = 'none';
+            renderVideoFrame();
+            showToast('قسمت علامت‌گذاری‌شده از فیلم حذف شد!');
+            return;
+          }
+
+          genVideoCounter++;
+          genVideoPrompt = txt;
+          genVideoTime = 0;
+          genVideoPlaying = true;
+          videoEffects = parseVideoPrompt(txt);
+          videoEffects.overlayText = ''; // متن صحنه داخل خود رندر انیمیشن کشیده می‌شود مگر دستور خاص باشد
+          const explicit = extractQuotedOrCommandText(txt);
+          if (explicit) videoEffects.overlayText = explicit;
+
+          videoStrokes = [];
+          videoAppliedStrokes = [];
+          clearVideoMaskBtn.style.display = 'none';
+
+          videoCanvas.width = 720;
+          videoCanvas.height = 720;
+          videoMode = 'generated';
+
+          videoEmpty.style.display = 'none';
+          videoCanvas.classList.add('visible');
+          videoMaskHint.classList.add('show');
+          playerControls.classList.add('show');
+          muteBtn.style.display = 'none';
+          exportVideoBtn.disabled = false;
+
+          updatePlayButton();
+          stopLoop();
+          startLoopIfPlaying();
+
+          videoNote.textContent = '✓ فیلم متحرک با متن شما ساخته شد: «' + txt + '»';
+          videoNote.classList.add('show');
+          showToast('فیلم شما با متن ساخته شد!');
+          return;
+        }
+
+        // حالت ۲: ویدیو از گالری بارگذاری شده است
+        if (wantsRemove) {
+          if (hasAny(norm, ['صدا', 'بی صدا', 'بیصدا', 'audio', 'sound'])) {
+            hiddenVideo.muted = true;
+            updateMuteButton();
+          } else if (hasAny(norm, ['متن', 'نوشته', 'text'])) {
+            videoEffects.overlayText = '';
+          } else if (hasAny(norm, ['رنگ', 'color'])) {
+            videoEffects.filterCss = 'grayscale(100%) contrast(1.15)';
+          } else if (hasAny(norm, ['افکت', 'فیلتر', 'همه', 'عادی'])) {
+            videoEffects = parseVideoPrompt('عادی');
+            videoAppliedStrokes = [];
+            videoStrokes = [];
+            clearVideoMaskBtn.style.display = 'none';
+            hiddenVideo.playbackRate = 1;
+          } else if (videoStrokes.length > 0) {
+            videoAppliedStrokes = videoAppliedStrokes.concat(videoStrokes);
+            videoStrokes = [];
+            clearVideoMaskBtn.style.display = 'none';
+          } else {
+            showToast('ابتدا با انگشت روی نفر یا چیزی داخل ویدیو بکشید و دوباره دکمه را بزنید.');
+            return;
+          }
+        } else {
+          if (videoStrokes.length > 0) {
+            videoAppliedStrokes = videoAppliedStrokes.concat(videoStrokes);
+            videoStrokes = [];
+            clearVideoMaskBtn.style.display = 'none';
+          }
+          videoEffects = parseVideoPrompt(txt);
+          hiddenVideo.playbackRate = videoEffects.speed;
+          if (videoEffects.muteOverride !== null) {
+            hiddenVideo.muted = videoEffects.muteOverride;
+            updateMuteButton();
+          }
+        }
+
+        renderVideoFrame();
+        if (hiddenVideo.paused) hiddenVideo.play().catch(() => {});
+
+        videoNote.textContent = '✓ روی ویدیو انجام شد: «' + (txt || 'حذف قسمت مشخص‌شده') + '»';
+        videoNote.classList.add('show');
+        showToast('روی ویدیو انجام شد!');
+      });
+
+      /* ذخیره خروجی ویدیو (چه فیلم ساخته‌شده با متن، چه ویدیوی ویرایش‌شده گالری) */
+      function getBestVideoMime() {
+        const types = [
+          'video/webm;codecs=vp9,opus',
+          'video/webm;codecs=vp8,opus',
+          'video/webm;codecs=vp9',
+          'video/webm;codecs=vp8',
+          'video/webm',
+          'video/mp4'
+        ];
+        if (typeof MediaRecorder === 'undefined') return '';
+        return types.find(t => MediaRecorder.isTypeSupported(t)) || '';
+      }
+
+      function finishExportCleanup() {
+        isExporting = false;
+        hiddenVideo.loop = true;
+        exportProgress.classList.remove('show');
+        stopExportBtn.style.display = 'none';
+        exportVideoBtn.disabled = false;
+        applyVideoBtn.disabled = false;
+      }
+
+      exportVideoBtn.addEventListener('click', () => {
+        if (videoMode === 'none') return;
+        if (typeof MediaRecorder === 'undefined' || typeof videoCanvas.captureStream !== 'function') {
+          showToast('مرورگر شما از ذخیره مستقیم ویدیو پشتیبانی نمی‌کند.');
+          return;
+        }
+
+        const mime = getBestVideoMime();
+        const canvasStream = videoCanvas.captureStream(30);
+        const tracks = [...canvasStream.getVideoTracks()];
+
+        if (videoMode === 'uploaded') {
+          try {
+            const vidStream = hiddenVideo.captureStream ? hiddenVideo.captureStream() :
+                              (hiddenVideo.mozCaptureStream ? hiddenVideo.mozCaptureStream() : null);
+            if (vidStream && !hiddenVideo.muted) {
+              vidStream.getAudioTracks().forEach(t => tracks.push(t));
+            }
+          } catch (e) {}
+        }
+
+        const combinedStream = new MediaStream(tracks);
+        const chunks = [];
+
+        try {
+          activeRecorder = mime ? new MediaRecorder(combinedStream, { mimeType: mime }) : new MediaRecorder(combinedStream);
+        } catch (err) {
+          activeRecorder = new MediaRecorder(canvasStream);
+        }
+
+        isExporting = true;
+        exportVideoBtn.disabled = true;
+        applyVideoBtn.disabled = true;
+        stopExportBtn.style.display = 'inline-flex';
+        exportProgress.classList.add('show');
+        exportProgressFill.style.width = '0%';
+        exportStatusText.textContent = 'در حال ضبط و ساخت خروجی ویدیو...';
+
+        activeRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+
+        activeRecorder.onstop = () => {
+          const outMime = activeRecorder.mimeType || 'video/webm';
+          const ext = outMime.includes('mp4') ? 'mp4' : 'webm';
+          const blob = new Blob(chunks, { type: outMime });
+          const dlUrl = URL.createObjectURL(blob);
+
+          const a = document.createElement('a');
+          a.href = dlUrl;
+          a.download = 'hamid-ai-video-' + Date.now() + '.' + ext;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+
+          setTimeout(() => URL.revokeObjectURL(dlUrl), 3000);
+          finishExportCleanup();
+          showToast('ویدیوی جدید ذخیره و دانلود شد!');
+        };
+
+        if (videoMode === 'generated') {
+          stopLoop();
+          genVideoTime = 0;
+          genVideoPlaying = true;
+          updatePlayButton();
+          activeRecorder.start(200);
+          startLoopIfPlaying();
+
+          const trackGenExport = () => {
+            if (!isExporting) return;
+            const pct = Math.min(100, Math.round((genVideoTime / GEN_VIDEO_DURATION) * 100));
+            exportProgressFill.style.width = pct + '%';
+            exportStatusText.textContent = 'در حال ساخت فایل فیلم: ' + pct + '%';
+            requestAnimationFrame(trackGenExport);
+          };
+          trackGenExport();
+        } else {
+          hiddenVideo.pause();
+          hiddenVideo.loop = false;
+          hiddenVideo.currentTime = 0;
+
+          const onEndedDuringExport = () => {
+            hiddenVideo.removeEventListener('ended', onEndedDuringExport);
+            if (activeRecorder && activeRecorder.state === 'recording') activeRecorder.stop();
+          };
+          hiddenVideo.addEventListener('ended', onEndedDuringExport);
+
+          const updateProgressLoop = () => {
+            if (!isExporting) return;
+            if (Number.isFinite(hiddenVideo.duration) && hiddenVideo.duration > 0) {
+              const pct = Math.min(100, Math.round((hiddenVideo.currentTime / hiddenVideo.duration) * 100));
+              exportProgressFill.style.width = pct + '%';
+              exportStatusText.textContent = 'در حال پردازش ویدیو: ' + pct + '%';
+            }
+            requestAnimationFrame(updateProgressLoop);
+          };
+
+          activeRecorder.start(200);
+          hiddenVideo.play().then(() => {
+            startLoopIfPlaying();
+            updateProgressLoop();
+          }).catch(() => {
+            if (activeRecorder && activeRecorder.state === 'recording') activeRecorder.stop();
+            finishExportCleanup();
+            showToast('امکان شروع پخش برای ضبط وجود نداشت.');
+          });
+        }
+      });
+
+      stopExportBtn.addEventListener('click', () => {
+        if (activeRecorder && activeRecorder.state === 'recording') {
+          if (videoMode === 'uploaded') hiddenVideo.pause();
+          else genVideoPlaying = false;
+          activeRecorder.stop();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
